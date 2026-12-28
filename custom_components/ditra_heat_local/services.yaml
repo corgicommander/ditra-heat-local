@@ -1,0 +1,23 @@
+get_schedule:
+  target:
+    entity:
+      integration: ditra_heat_local
+      domain: climate
+set_schedule:
+  target:
+    entity:
+      integration: ditra_heat_local
+      domain: climate
+  fields:
+    days:
+      required: true
+      example: '["mon", "tue"]'
+      selector:
+        select:
+          multiple: true
+          options: [mon, tue, wed, thu, fri, sat, sun]
+    events:
+      required: true
+      example: '[{"time": "06:00", "temperature": 75}, {"time": "09:00", "temperature": 62}]'
+      selector:
+        object:

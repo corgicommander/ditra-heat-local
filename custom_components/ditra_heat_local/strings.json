@@ -1,0 +1,71 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Schluter DITRA-HEAT-E-WiFi",
+        "description": "The thermostat connects to Home Assistant; no Schluter account is used.\n\n1. In your router, add a DNS record that points `{host}` to this Home Assistant ({address}).\n2. Fill in this form.\n3. Switch the thermostat off and on at its breaker. It connects on port {port} within a few minutes.",
+        "data": { "name": "Name", "serial": "Serial number" },
+        "data_description": {
+          "serial": "Digits only. Shown in the thermostat's menu and on its label."
+        }
+      }
+    },
+    "error": {
+      "invalid_name": "Enter a name",
+      "invalid_serial": "Enter the digits of the serial number"
+    },
+    "abort": { "already_configured": "This thermostat is already set up" }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "data": { "max_temp": "Highest temperature" },
+        "data_description": {
+          "max_temp": "The highest temperature Home Assistant can set. The thermostat keeps its own limits as well."
+        }
+      }
+    }
+  },
+  "entity": {
+    "binary_sensor": { "heating": { "name": "Heating" } },
+    "climate": {
+      "floor": {
+        "state_attributes": {
+          "regulation_mode": {
+            "name": "Thermostat mode",
+            "state": {
+              "schedule": "Schedule",
+              "temporary_hold": "Temporary hold",
+              "permanent_hold": "Permanent hold",
+              "vacation": "Vacation"
+            }
+          },
+          "hold_until": { "name": "Hold until" }
+        }
+      }
+    }
+  },
+  "issues": {
+    "thermostat_offline": {
+      "title": "The floor thermostat isn't connected",
+      "description": "Thermostat {serial} hasn't been connected to Home Assistant for 10 minutes. It keeps heating by itself, but Home Assistant can't see or change it.\n\n- Check that it has power and Wi-Fi.\n- Check that the DNS record for `{host}` points to {address}, and that the thermostat may reach port {port} there.\n- Switch it off and on at its breaker.\n\nAnother serial number that tried to connect: {other}."
+    }
+  },
+  "services": {
+    "get_schedule": {
+      "name": "Get schedule",
+      "description": "Returns the weekly schedule stored in the thermostat."
+    },
+    "set_schedule": {
+      "name": "Set schedule",
+      "description": "Replaces the schedule of one or more days. The thermostat disconnects for about a minute to confirm it.",
+      "fields": {
+        "days": { "name": "Days", "description": "The days to change." },
+        "events": {
+          "name": "Events",
+          "description": "One to six events a day, each with a time on a quarter of an hour and a temperature."
+        }
+      }
+    }
+  }
+}
