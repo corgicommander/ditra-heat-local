@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Shorter README that says what is tested and what is not. The integration itself is unchanged.
+
 ## 0.2.0
 
 - Setup finds the thermostat in Home Assistant's `schluter` integration or in
