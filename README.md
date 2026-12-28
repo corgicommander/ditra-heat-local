@@ -17,8 +17,9 @@ maker's server.
 Needs Home Assistant 2026.11 or newer with a fixed address, reachable by the thermostat on
 TCP port 9533.
 
-1. Add this repository to HACS as a custom **Integration** and install it, or copy
-   `custom_components/ditra_heat_local` to `config/custom_components/`. Restart.
+1. Add `https://github.com/corgicommander/ditra-heat-local` as a custom repository, type
+   **Integration**, in Home Assistant's Marketplace or HACS, and install it. Updates then show
+   up in Home Assistant. Restart.
 2. In your router, point the DNS name `na-thermos.ojelectronics.com` to Home Assistant.
 3. **Settings → Devices & services → Add integration → DITRA-HEAT Local**; enter the
    thermostat's serial number. Coming from the `schluter` or schluter-local integration? Keep
