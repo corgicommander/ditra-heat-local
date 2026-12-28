@@ -3,10 +3,25 @@
     "step": {
       "user": {
         "title": "Schluter DITRA-HEAT-E-WiFi",
-        "description": "The thermostat connects to Home Assistant; no Schluter account is used.\n\n1. In your router, add a DNS record that points `{host}` to this Home Assistant ({address}).\n2. Fill in this form.\n3. Switch the thermostat off and on at its breaker. It connects on port {port} within a few minutes.",
-        "data": { "name": "Name", "serial": "Serial number" },
+        "description": "The thermostat connects to Home Assistant; no Schluter account is used.\n\n1. In your router, add a DNS record that points `{host}` to this Home Assistant ({address}).\n2. Fill in this form.\n3. Disconnect the thermostat from Wi-Fi in your router, or switch it off and on at its breaker. It connects on port {port} within a few minutes.",
+        "data": {
+          "name": "Name",
+          "serial": "Serial number"
+        },
         "data_description": {
           "serial": "Digits only. Shown in the thermostat's menu and on its label."
+        }
+      },
+      "migrate": {
+        "title": "Take over from the Schluter integration",
+        "description": "This thermostat was found in your Schluter cloud integration.\n\n1. In your router, add a DNS record that points `{host}` to this Home Assistant ({address}).\n2. Check the details below and submit.\n3. Disconnect the thermostat from Wi-Fi in your router, or switch it off and on at its breaker. It connects on port {port} within a few minutes.\n\nThe Schluter integration isn't changed. Remove it once this one works; after that you can give this thermostat its old entity ID.",
+        "data": {
+          "serial": "Thermostat",
+          "name": "Name"
+        },
+        "data_description": {
+          "serial": "Choose one, or type another serial number.",
+          "name": "Leave empty to keep the name it has now."
         }
       }
     },
@@ -14,12 +29,16 @@
       "invalid_name": "Enter a name",
       "invalid_serial": "Enter the digits of the serial number"
     },
-    "abort": { "already_configured": "This thermostat is already set up" }
+    "abort": {
+      "already_configured": "This thermostat is already set up"
+    }
   },
   "options": {
     "step": {
       "init": {
-        "data": { "max_temp": "Highest temperature" },
+        "data": {
+          "max_temp": "Highest temperature"
+        },
         "data_description": {
           "max_temp": "The highest temperature Home Assistant can set. The thermostat keeps its own limits as well."
         }
@@ -27,7 +46,11 @@
     }
   },
   "entity": {
-    "binary_sensor": { "heating": { "name": "Heating" } },
+    "binary_sensor": {
+      "heating": {
+        "name": "Heating"
+      }
+    },
     "climate": {
       "floor": {
         "state_attributes": {
@@ -40,7 +63,9 @@
               "vacation": "Vacation"
             }
           },
-          "hold_until": { "name": "Hold until" }
+          "hold_until": {
+            "name": "Hold until"
+          }
         }
       }
     }
@@ -60,7 +85,10 @@
       "name": "Set schedule",
       "description": "Replaces the schedule of one or more days. The thermostat disconnects for about a minute to confirm it.",
       "fields": {
-        "days": { "name": "Days", "description": "The days to change." },
+        "days": {
+          "name": "Days",
+          "description": "The days to change."
+        },
         "events": {
           "name": "Events",
           "description": "One to six events a day, each with a time on a quarter of an hour and a temperature."

@@ -21,7 +21,8 @@ TCP port 9533.
    `custom_components/ditra_heat_local` to `config/custom_components/`. Restart.
 2. In your router, point the DNS name `na-thermos.ojelectronics.com` to Home Assistant.
 3. **Settings → Devices & services → Add integration → DITRA-HEAT Local**; enter the
-   thermostat's serial number.
+   thermostat's serial number. Coming from the `schluter` or schluter-local integration? Keep
+   it until this step, and the number is filled in for you.
 4. Reconnect the thermostat: disconnect it from Wi-Fi in your router, or flip its breaker.
 
 To undo it, delete the DNS record, remove the integration and reconnect the thermostat.

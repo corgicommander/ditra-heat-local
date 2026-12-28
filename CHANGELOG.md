@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.0
+
+- Setup finds the thermostat in Home Assistant's `schluter` integration or in
+  schluter-local, and fills in its serial number and name.
+
 ## 0.1.1
 
 First public release.

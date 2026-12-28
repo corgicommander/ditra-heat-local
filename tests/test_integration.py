@@ -5,7 +5,7 @@ from unittest.mock import patch
 import pytest
 from homeassistant.config_entries import SOURCE_USER, ConfigEntryState
 from homeassistant.exceptions import HomeAssistantError, ServiceValidationError
-from homeassistant.helpers import issue_registry as ir
+from homeassistant.helpers import device_registry as dr, entity_registry as er, issue_registry as ir
 from homeassistant.util import dt as dt_util
 from homeassistant.util.unit_system import US_CUSTOMARY_SYSTEM
 from pytest_homeassistant.common import (
@@ -225,3 +225,67 @@ async def test_nothing_connects_out(hass, entry, device) -> None:
     await hass.async_block_till_done()
     watching = False
     assert not seen
+
+
+@pytest.fixture
+def no_port(monkeypatch, certificate):
+    monkeypatch.setattr(integration, "GATEWAY_PORT", 0)
+    monkeypatch.setattr(integration, "ensure_certificate", lambda folder: certificate)
+
+
+def suggested(result) -> dict:
+    return {
+        str(key): (key.description or {}).get("suggested_value")
+        for key in result["data_schema"].schema
+    }
+
+
+async def finish(hass, result, answers):
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], answers)
+    if result["type"] == "create_entry":
+        await hass.async_block_till_done()
+        await hass.config_entries.async_unload(result["result"].entry_id)
+    return result
+
+
+async def test_takes_the_serial_from_the_builtin_integration(hass, no_port) -> None:
+    old = er.async_get(hass).async_get_or_create(
+        "climate", "schluter", "7654321", original_name="Bathroom"
+    )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["step_id"] == "migrate"
+    assert suggested(result) == {"serial": "7654321", "name": "Bathroom"}
+    result = await finish(hass, result, {"serial": "7654321", "name": "Bathroom"})
+    assert (result["title"], result["data"]) == ("Bathroom", {"serial": "7654321"})
+    # The old one is left alone.
+    assert er.async_get(hass).async_get(old.entity_id) == old
+
+
+async def test_choose_between_cloud_thermostats(hass, no_port) -> None:
+    other = MockConfigEntry(domain="schluter_ditra_heat")
+    other.add_to_hass(hass)
+    entities = er.async_get(hass)
+    for serial, name in (("111", "Bath"), ("222", "Kitchen")):
+        device = dr.async_get(hass).async_get_or_create(
+            config_entry_id=other.entry_id, identifiers={("schluter_ditra_heat", serial)}, name=name
+        )
+        entities.async_get_or_create(
+            "climate", "schluter_ditra_heat", serial, config_entry=other, device_id=device.id
+        )
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert suggested(result) == {"serial": None, "name": None}
+    options = result["data_schema"].schema["serial"].config["options"]
+    assert [o["label"] for o in options] == ["Bath (111)", "Kitchen (222)"]
+    result = await finish(hass, result, {"serial": "not a number"})
+    assert result["errors"] == {"serial": "invalid_serial"} and result["step_id"] == "migrate"
+    result = await finish(hass, result, {"serial": "222"})  # no name: keeps the one it has
+    assert (result["title"], result["data"]) == ("Kitchen", {"serial": "222"})
+
+
+async def test_other_entities_are_not_offered(hass) -> None:
+    entities = er.async_get(hass)
+    entities.async_get_or_create("climate", "ecobee", "123456")
+    entities.async_get_or_create("binary_sensor", "schluter_ditra_heat", "123456")
+    entities.async_get_or_create("climate", "schluter", "not-a-serial")
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": SOURCE_USER})
+    assert result["step_id"] == "user"
